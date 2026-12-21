@@ -1,0 +1,14 @@
+[Unit]
+Description=MINISO YOYO Points Lottery Demo Server
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/miniso-yoyo
+ExecStart=/opt/miniso-yoyo/miniso-yoyo-server -addr 127.0.0.1:8080 -data-dir /opt/miniso-yoyo/data -web-dist /opt/miniso-yoyo/web/dist
+Restart=always
+RestartSec=3
+Environment=GIN_MODE=release
+
+[Install]
+WantedBy=multi-user.target

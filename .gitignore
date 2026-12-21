@@ -1,0 +1,16 @@
+# 数据
+data/
+*.db
+*.db-wal
+*.db-shm
+
+# 构建产物
+miniso-yoyo-server
+miniso-yoyo-server.exe
+web/dist/
+web/node_modules/
+
+# 系统与编辑器
+.DS_Store
+.vscode/
+.idea/

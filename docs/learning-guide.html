@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YOYO 积分抽奖后端核心概念通关手册（面试答辩版）</title>
+  <style>
+    :root {
+      --red: #e60023;
+      --red-soft: #fff1f2;
+      --ink: #1f2937;
+      --muted: #6b7280;
+      --bg: #fafafa;
+      --card: #ffffff;
+      --border: #e5e7eb;
+      --green: #059669;
+      --green-soft: #ecfdf5;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+      --code-bg: #111827;
+      --code-ink: #e5e7eb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+    }
+    .wrap { max-width: 920px; margin: 0 auto; padding: 32px 20px 80px; }
+    header {
+      background: linear-gradient(135deg, #fff1f2 0%, #ffffff 100%);
+      border: 1px solid #fecdd3;
+      border-radius: 18px;
+      padding: 28px 32px;
+      margin-bottom: 24px;
+    }
+    .badge {
+      display: inline-block;
+      background: var(--red);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    h1 { margin: 0 0 8px; font-size: 26px; letter-spacing: -0.02em; }
+    header p { margin: 0; color: var(--muted); font-size: 14px; }
+    nav.toc {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+    nav.toc a {
+      text-decoration: none;
+      color: var(--ink);
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      transition: all 0.15s;
+    }
+    nav.toc a:hover { border-color: var(--red); color: var(--red); }
+    section.card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px 28px;
+      margin-bottom: 20px;
+    }
+    h2 {
+      margin: 0 0 12px;
+      font-size: 19px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    h2 .num {
+      width: 28px; height: 28px;
+      border-radius: 8px;
+      background: var(--red-soft);
+      color: var(--red);
+      font-size: 14px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    h3 { margin: 16px 0 8px; font-size: 15px; color: var(--ink); }
+    p { margin: 8px 0; font-size: 14.5px; }
+    ul { margin: 8px 0; padding-left: 20px; font-size: 14.5px; }
+    li { margin: 4px 0; }
+    pre {
+      background: var(--code-bg);
+      color: var(--code-ink);
+      padding: 14px 16px;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-size: 13px;
+      line-height: 1.55;
+      margin: 12px 0;
+    }
+    code.inline {
+      background: #f3f4f6;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 13px;
+      color: #b91c1c;
+    }
+    .callout {
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 13.5px;
+      margin: 12px 0;
+      border: 1px solid;
+    }
+    .callout.tip { background: var(--green-soft); border-color: #a7f3d0; color: #065f46; }
+    .callout.warn { background: var(--amber-soft); border-color: #fde68a; color: #92400e; }
+    .callout.info { background: var(--blue-soft); border-color: #bfdbfe; color: #1e40af; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 12px 0; }
+    @media (max-width: 680px) { .grid-2 { grid-template-columns: 1fr; } }
+    .box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      background: #fcfcfc;
+      font-size: 13.5px;
+    }
+    .box strong { display: block; margin-bottom: 6px; }
+    .sim-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 14px;
+    }
+    .sim-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    button.btn {
+      background: var(--red);
+      color: #fff;
+      border: none;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.btn.secondary {
+      background: #fff;
+      color: var(--ink);
+      border: 1px solid #cbd5e1;
+    }
+    button.btn:hover { opacity: 0.9; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+    th, td { border-bottom: 1px solid var(--border); padding: 8px 10px; text-align: left; }
+    th { background: #f9fafb; font-weight: 600; }
+    .pill {
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    }
+    .pill.pass { background: var(--green-soft); color: var(--green); }
+    .pill.fail { background: var(--red-soft); color: var(--red); }
+    .answer-box {
+      background: #fff7ed;
+      border-left: 4px solid #f97316;
+      padding: 10px 14px;
+      border-radius: 0 10px 10px 0;
+      margin-top: 12px;
+      font-size: 13.5px;
+    }
+    .answer-box b { color: #9a3412; }
+    footer { text-align: center; color: var(--muted); font-size: 12.5px; margin-top: 32px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <span class="badge">MINISO · AI 全栈创优生 · 自学 & 答辩手册</span>
+      <h1>YOYO 积分抽奖：6 个核心工程概念通关指南</h1>
+      <p>写给“知识面广、重产品与全链路落地”的你。不背八股文，用大白话 + 可交互模拟器把这次项目里的每个技术决策彻底吃透。</p>
+    </header>
+
+    <nav class="toc">
+      <a href="#s1">1. 多 SQLite 文件 vs JOIN</a>
+      <a href="#s2">2. 并发 / 死锁 / SQLITE_BUSY</a>
+      <a href="#s3">3. 幂等（Idempotency）</a>
+      <a href="#s4">4. int64 与万分比权重</a>
+      <a href="#s5">5. 概率公式与卡方检验</a>
+      <a href="#s6">6. R5 抽奖箱 & 答辩金句</a>
+    </nav>
+
+    <!-- Section 1 -->
+    <section class="card" id="s1">
+      <h2><span class="num">1</span>多 SQLite 文件怎么替代以前的 JOIN 跨表查询？</h2>
+      <p>以前做 <code>salon-management</code> 时，你把所有表放在一个 <code>salon.db</code> 里，查询时直接用 SQL <code class="inline">JOIN</code> 把多张表连起来，写事务时用一个 <code>sql.Tx</code> 一起提交/回滚。</p>
+      <p>这次题目明确要求：<strong>4 个服务边界必须清晰，数据不能跨服务直接读写</strong>。所以我们拆成 <strong>4 个物理独立的 .db 文件</strong>：</p>
+      <div class="grid-2">
+        <div class="box">
+          <strong>❌ 以前的写法（单库跨表）</strong>
+          <code>SELECT * FROM bookings b JOIN users u ON b.user_id = u.id</code><br />
+          <span style="color:#6b7280">一旦跨库，SQL 层面直接写不通，也违反服务隔离。</span>
+        </div>
+        <div class="box">
+          <strong>✅ 现在的写法（代码里拼装）</strong>
+          营销服务先查出 <code>draw_orders</code>，再调用 <code>points.GetAccount(memberID)</code> 和 <code>inventory.List()</code>，在 Go 代码里组装 JSON 返回前端。
+        </div>
+      </div>
+      <div class="callout tip">
+        <strong>为什么这么设计？</strong> 磁盘上真的有 <code>member.db</code>、<code>points.db</code>、<code>inventory.db</code>、<code>lottery.db</code> 四个文件。未来如果想把 4 个服务拆成独立进程/容器，只需要把 Go 接口实现换成 HTTP/gRPC 调用，业务逻辑一行不用改。
+      </div>
+      <div class="answer-box">
+        <b>面试一句话答法：</b>“我之前做过单库跨表事务的项目，这次为了严格守住 4 个服务的边界，故意拆成 4 个独立 SQLite 文件并在 Go 内部通过接口拼装数据，杜绝了跨表 JOIN 和共享事务。”
+      </div>
+    </section>
+
+    <!-- Section 2 -->
+    <section class="card" id="s2">
+      <h2><span class="num">2</span>并发时会不会死锁？（顺便理清 undo / redo）</h2>
+      <ul>
+        <li><strong>undo / redo</strong>：这是数据库内核自己用来崩溃恢复和回滚事务的日志，<em>写业务代码不需要你操作它</em>。</li>
+        <li><strong>死锁（Deadlock）</strong>：线程 A 锁了资源 1 等资源 2，同时线程 B 锁了资源 2 等资源 1，谁也走不动。</li>
+        <li><strong>我们这里不会发生跨服务死锁</strong>：因为每个服务只打开自己那个 <code>.db</code> 文件，每次只做一个很短的本地事务，<em>没有任何一个事务会同时锁两个库</em>。</li>
+      </ul>
+      <h3>那 SQLite 并发真正会遇到什么？—— 排队冲突（SQLITE_BUSY）</h3>
+      <p>如果 200 个请求同一毫秒往同一个 <code>inventory.db</code> 写数据，后来的请求会抢不到写锁。解决方案两步：</p>
+      <pre>// 1. DSN 开启 WAL 模式 + 最多排队等待 5 秒
+file:data/inventory.db?_pragma=journal_mode(WAL)&_pragma=busy_timeout(5000)&_pragma=synchronous(NORMAL)
+
+// 2. 进程内每个 .db 连接池限制单写连接，goroutine 自动有序排队
+db.SetMaxOpenConns(1)</pre>
+      <div class="callout info">
+        <strong>小补充：</strong> <code>SetMaxOpenConns(1)</code> 是针对<strong>每一个独立 .db</strong> 设置的。4 个服务对应 4 个独立文件，它们之间依然是完全并行的！
+      </div>
+      <div class="answer-box">
+        <b>面试一句话答法：</b>“因为 4 个库各自提交短事务、不跨库加锁，所以不存在跨服务死锁；单库写锁竞争通过 WAL + busy_timeout + 单连接排队就能稳稳扛住并发。”
+      </div>
+    </section>
+
+    <!-- Section 3 -->
+    <section class="card" id="s3">
+      <h2><span class="num">3</span>幂等（Idempotency）到底怎么实现？</h2>
+      <p>幂等只有一句定义：<strong>“同一个业务请求执行 1 次和执行 10 次，最终结果完全一样。”</strong> 不用上 Redis，靠数据库原生约束就能搞定两招：</p>
+      <div class="grid-2">
+        <div class="box">
+          <strong>第一招：唯一业务单号（UNIQUE 约束）</strong>
+          用于 <strong>R1 注册赠分</strong> 和 <strong>R4 退分/回补库存</strong>。<br />
+          流水表加 <code>biz_no TEXT UNIQUE</code>。比如赠分传 <code>REG_1001</code>，退分传 <code>REFUND_ORD123</code>。重复请求进来会被数据库直接拦截，代码识别冲突后当作“已成功”返回。
+        </div>
+        <div class="box">
+          <strong>第二招：原子状态流转（防连点退款）</strong>
+          用于 <strong>R4 同一订单只能退一次</strong>。<br />
+          先执行 <code>UPDATE draw_orders SET status='REFUNDING' WHERE order_no=? AND status='WON_UNSHIPPED'</code>，只放行 <code>RowsAffected == 1</code> 的那 1 个请求。
+        </div>
+      </div>
+
+      <div class="sim-box">
+        <strong>🎮 互动体验：模拟用户疯狂连点 10 次「主动退款」</strong>
+        <p style="margin:6px 0 10px; font-size:13px; color:#475569">点击按钮，同时发出 10 个并发退款请求，观察只有 1 个能改状态成功：</p>
+        <div class="sim-controls">
+          <button class="btn" onclick="simIdempotent()">模拟 10 并发退款</button>
+          <button class="btn secondary" onclick="resetIdempotent()">重置订单状态</button>
+          <span class="mono" id="idem-status">当前订单状态：WON_UNSHIPPED</span>
+        </div>
+        <div id="idem-log" class="mono" style="background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:10px;min-height:44px;font-size:12.5px;color:#334155;">等待点击...</div>
+      </div>
+    </section>
+
+    <!-- Section 4 -->
+    <section class="card" id="s4">
+      <h2><span class="num">4</span>为什么积分用 int64、概率用万分比整数？</h2>
+      <p>计算机用二进制存小数（<code>float64</code>），很多十进制小数无法精确表示。最著名的例子：</p>
+      <div class="sim-box">
+        <strong>🔬 现场验证 JavaScript / IEEE 754 浮点误差：</strong>
+        <p class="mono" style="margin:8px 0">
+          0.1 + 0.2 = <strong id="float-demo" style="color:#e60023"></strong><br />
+          0.01 + 0.05 + 0.20 + 0.74 = <strong id="float-sum" style="color:#059669"></strong>
+        </p>
+        <p style="font-size:13px; color:#475569; margin:0">所以积分用整数 <code>1000 / 100</code>，概率放大 100 倍成<strong>万分比整数权重</strong>（总和 <code>10000</code>）：</p>
+        <pre style="margin-bottom:0">一等奖: 100   → 区间 [0, 100)       (1%)
+二等奖: 500   → 区间 [100, 600)     (5%)
+三等奖: 2000  → 区间 [600, 2600)    (20%)
+谢谢参与: 7400 → 区间 [2600, 10000) (74%)</pre>
+      </div>
+      <div class="callout tip">
+        <strong>策略 B 动态剔除没库存的奖项时更爽：</strong> 比如一等奖空了，直接把剩下有库存的整数权重相加得到 <code>totalWeight = 500 + 2000 + 7400 = 9900</code>，再生成 <code>rand.Intn(9900)</code>，全程零浮点运算！
+      </div>
+    </section>
+
+    <!-- Section 5 -->
+    <section class="card" id="s5">
+      <h2><span class="num">5</span>概率验证公式与卡方检验（χ²）</h2>
+      <p>第 4.4 问“怎么自动化验证概率是否正确”，记住两个关键原则：</p>
+      <ul>
+        <li><strong>原则 1：测概率必须和库存解耦（无限库存）</strong>。如果带着 3 个一等奖的库存测，1% 会被硬截断成 <code>0.15%</code>，你测到的是“库存不够”而不是“概率写错了”。</li>
+        <li><strong>原则 2：随机结果不会刚好等于理论值</strong>。抽 <code>100,000</code> 次时，一等奖期望 <code>1000</code> 次，标准差 σ = √(N·p·(1-p)) ≈ <code>31.5</code>，落在 <code>937 ~ 1063</code> 之间都非常正常。</li>
+      </ul>
+      <p><strong>卡方拟合优度检验公式</strong>（把 4 个档位的偏差合成一个数字）：</p>
+      <p class="mono" style="background:#f3f4f6;padding:10px 14px;border-radius:8px;text-align:center">
+        χ² = Σ (实际次数 − 理论期望)² / 理论期望
+      </p>
+      <p style="font-size:13.5px; color:#475569">有 4 档奖品 → 自由度 <code>df = 4 - 1 = 3</code>。在 99% 置信度下临界值是 <strong>11.345</strong>：只要算出来的 <code>χ² &lt; 11.345</code>，测试就自动 PASS！</p>
+
+      <div class="sim-box">
+        <strong>🎲 互动模拟器：在浏览器里现场跑 100,000 次无限库存抽奖 + χ² 检验</strong>
+        <div class="sim-controls" style="margin-top:8px">
+          <button class="btn" onclick="runChiSquare(100000)">跑 100,000 次正常概率</button>
+          <button class="btn secondary" onclick="runChiSquare(100000, true)">故意改坏概率试试（应该 FAIL）</button>
+          <span id="chi-result"></span>
+        </div>
+        <table>
+          <thead><tr><th>奖项</th><th>配置概率</th><th>理论期望</th><th>实际命中</th><th>单档偏差贡献</th></tr></thead>
+          <tbody id="chi-tbody">
+            <tr><td colspan="5" style="color:#6b7280;text-align:center">点击上方按钮运行仿真</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 6 -->
+    <section class="card" id="s6">
+      <h2><span class="num">6</span>你的王牌加分项：R5 抽奖箱产品思考 & 答辩金句</h2>
+      <p>这正是你和纯写 CRUD 的同学拉开差距的地方：</p>
+      <ul>
+        <li><strong>打破题目隐含假设</strong>：R5 默认“抽完之后再决定怎么处理”，但真实 IP 潮玩（如一番赏 / 泡泡玛特）应该<strong>抽前实时公示余量与动态概率</strong>，符合国家市监总局《盲盒经营行为规范指引（试行）》。</li>
+        <li><strong>闭环 R4 退货回补死角</strong>：如果一等奖归零后永久关停或永久降级，一旦有人主动退款（<code>0 → 1</code>），退回的奖品会变成<strong>死库存</strong>。做成可逆的“实时库存驱动奖池”，退货后自动回池。</li>
+        <li><strong>不僵硬自动封盘（选 B + 运营停盘接口 + 商城预留）</strong>：IP 消费里冲动消费占比高、实体成本远低于宣发与信任成本。所以主推<strong>透明公示版策略 B</strong>，同时给运营留一个手动<strong>停止/恢复活动</strong>的开关，并预留<strong>积分商店</strong>承接尾货的演进接口。</li>
+      </ul>
+      <div class="answer-box">
+        <b>面试收尾金句：</b>“我把 R5 设计为可逆的透明抽奖箱（默认策略 B），并同时在代码里支持 A/B/C 用于对照组仿真；退货回补后库存自动恢复可抽，不会积压死库存；如果所有实物都空了，由运营调用显式的停盘接口收尾，或者在未来二期由预留的积分商城承接尾货。”
+      </div>
+    </section>
+
+    <footer>
+      YOYO 积分盲盒抽奖系统 · 配套学习文档 · 可离线直接用浏览器打开
+    </footer>
+  </div>
+
+  <script>
+    document.getElementById('float-demo').textContent = (0.1 + 0.2).toString();
+    document.getElementById('float-sum').textContent = (0.01 + 0.05 + 0.20 + 0.74).toString();
+
+    let orderStatus = 'WON_UNSHIPPED';
+    let refundCount = 0;
+    function resetIdempotent() {
+      orderStatus = 'WON_UNSHIPPED';
+      refundCount = 0;
+      document.getElementById('idem-status').textContent = '当前订单状态：WON_UNSHIPPED';
+      document.getElementById('idem-log').innerHTML = '已重置，可以重新点击测试。';
+    }
+    function simIdempotent() {
+      const logs = [];
+      for (let i = 1; i <= 10; i++) {
+        if (orderStatus === 'WON_UNSHIPPED') {
+          orderStatus = 'REFUNDED';
+          refundCount++;
+          logs.push(`<span style="color:#059669">[请求#${i}] UPDATE RowsAffected=1 ✅ 抢到锁，退回 100 积分并回补库存！</span>`);
+        } else {
+          logs.push(`<span style="color:#6b7280">[请求#${i}] UPDATE RowsAffected=0 ⏭️ 已被处理，直接幂等返回（无重复退分）</span>`);
+        }
+      }
+      document.getElementById('idem-status').textContent = `当前订单状态：${orderStatus}（实际退分次数：${refundCount}）`;
+      document.getElementById('idem-log').innerHTML = logs.join('<br>');
+    }
+
+    function runChiSquare(n, broken = false) {
+      const weights = broken ? [140, 500, 1960, 7400] : [100, 500, 2000, 7400];
+      const names = ['一等奖', '二等奖', '三等奖', '谢谢参与'];
+      const expectedP = [0.01, 0.05, 0.20, 0.74];
+      const counts = [0, 0, 0, 0];
+      for (let i = 0; i < n; i++) {
+        const r = Math.floor(Math.random() * 10000);
+        if (r < weights[0]) counts[0]++;
+        else if (r < weights[0] + weights[1]) counts[1]++;
+        else if (r < weights[0] + weights[1] + weights[2]) counts[2]++;
+        else counts[3]++;
+      }
+      let chi2 = 0;
+      const rows = names.map((name, idx) => {
+        const exp = n * expectedP[idx];
+        const obs = counts[idx];
+        const contrib = Math.pow(obs - exp, 2) / exp;
+        chi2 += contrib;
+        return `<tr>
+          <td>${name}</td>
+          <td>${(expectedP[idx] * 100).toFixed(0)}%</td>
+          <td>${exp.toFixed(0)}</td>
+          <td>${obs}</td>
+          <td>${contrib.toFixed(3)}</td>
+        </tr>`;
+      });
+      document.getElementById('chi-tbody').innerHTML = rows.join('');
+      const pass = chi2 < 11.345;
+      document.getElementById('chi-result').innerHTML =
+        `<span class="pill ${pass ? 'pass' : 'fail'}">χ² = ${chi2.toFixed(3)} ${pass ? 'PASS (&lt; 11.345)' : 'FAIL (≥ 11.345)'}</span>`;
+    }
+  </script>
+</body>
+</html>
